@@ -6,7 +6,7 @@ const FIAT_CURRENCIES = new Set([
 ]);
 
 export default function CurrencyConverter() {
-  const [amount, setAmount] = useState(1);
+  const [amount, setAmount] = useState('1');
   const [fromCurrency, setFromCurrency] = useState('php');
   const [toCurrency, setToCurrency] = useState('btc');
   const [isFiatToCrypto, setIsFiatToCrypto] = useState(true);
@@ -68,7 +68,8 @@ export default function CurrencyConverter() {
           throw new Error('Conversion rate not found');
         }
 
-        setConvertedAmount(amount * rate);
+        const parsedAmount = parseFloat(amount) || 0;
+        setConvertedAmount(parsedAmount * rate);
         setExchangeRate(rate);
         
       } catch (err) {
@@ -83,7 +84,8 @@ export default function CurrencyConverter() {
 
     // Debounce the API call slightly to avoid spamming the API on rapid typing
     const timeoutId = setTimeout(() => {
-      if (amount > 0) {
+      const parsedAmount = parseFloat(amount);
+      if (!isNaN(parsedAmount) && parsedAmount > 0) {
         fetchExchangeRate();
       } else {
         setConvertedAmount(0);
@@ -117,7 +119,7 @@ export default function CurrencyConverter() {
             min="0"
             step="any"
             value={amount}
-            onChange={(e) => setAmount(Number(e.target.value))}
+            onChange={(e) => setAmount(e.target.value)}
             className="block w-full bg-slate-950/50 border border-slate-700/80 rounded-2xl py-3.5 px-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-300 text-lg font-bold shadow-inner"
             placeholder="0.00"
           />
